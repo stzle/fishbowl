@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fishbowl</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1a1a1a;background:#fff;line-height:1.4;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1{font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:.98}
+button{font:inherit;cursor:pointer;border:2px solid #1a1a1a;background:#1a1a1a;color:#fff;font-weight:700;padding:14px 22px;min-height:48px}
+button.ghost{background:#fff;color:#1a1a1a}
+button:focus-visible,input:focus-visible{outline:3px solid #8c8c8c;outline-offset:3px}
+button:disabled{opacity:.35;cursor:default}
+.mute{color:#6b6b6b}
+[hidden]{display:none!important}
+
+/* ---------- Leitung (Beamer) ---------- */
+#host{max-width:1200px;margin:0 auto;padding:48px 32px;min-height:100vh;display:flex;flex-direction:column}
+#host h1{font-size:clamp(48px,7vw,96px)}
+.setup{margin-top:48px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:24px}
+.setup label{display:block;font-weight:700;font-size:20px;margin-bottom:10px}
+.step{display:flex;align-items:center;border:2px solid #1a1a1a}
+.step button{min-width:64px;font-size:28px;padding:6px 0;border:0}
+.step input{width:110px;text-align:center;font:900 44px Inter,system-ui,sans-serif;border:0;border-inline:2px solid #1a1a1a;padding:4px 0;-moz-appearance:textfield}
+.step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+#open,#start{font-size:24px;padding:18px 40px}
+.draw{margin-top:40px;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:56px;align-items:start}
+#qr svg{width:min(62vh,560px);height:auto;display:block}
+.how{font-size:clamp(22px,2.4vw,30px);font-weight:700;line-height:1.3}
+.how ol{margin:18px 0 0 1.2em}.how li{margin-top:8px}
+.bar{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px}
+#roles{margin-top:8px;display:grid;gap:14px}
+.rrow{display:flex;align-items:center;gap:20px;border-top:2px solid #1a1a1a;padding-top:14px}
+.rrow .nr{font-weight:900;font-size:clamp(44px,5vw,64px);min-width:2.2ch;line-height:1}
+.rrow .rn{font-weight:900;text-transform:uppercase;font-size:clamp(20px,2.2vw,28px);line-height:1.05}
+.rrow .sym{margin-left:auto;flex:none}
+@media (max-width:820px){.draw{grid-template-columns:1fr}}
+
+.count{display:flex;align-items:baseline;gap:16px}
+#cnt{font-weight:900;font-size:clamp(80px,11vw,150px);line-height:1}
+#cntl{font-weight:700;font-size:clamp(22px,2.4vw,30px)}
+.how{margin-top:12px}
+.small{font-size:16px;margin-top:14px}
+#wait{max-width:520px;margin:0 auto;padding:40px 22px}
+#wait h1{font-size:40px}
+#wait .big{font-size:24px;font-weight:700;margin-top:28px;line-height:1.3}
+#wait .mute{font-size:18px;margin-top:10px}
+/* ---------- Schüler (Handy) ---------- */
+#pick{padding:28px 20px 40px;max-width:520px;margin:0 auto}
+#pick h1{font-size:40px}
+#pick p{font-size:18px;margin-top:10px}
+.nums{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
+.nums button{font-size:24px;font-weight:900;padding:0;min-height:64px;background:#fff;color:#1a1a1a}
+.nums button[aria-pressed=true]{background:#1a1a1a;color:#fff}
+.confirm{position:sticky;bottom:0;background:#fff;padding:16px 0 4px;margin-top:20px}
+.confirm button{width:100%;font-size:20px}
+
+#card{max-width:520px;margin:0 auto;padding:28px 22px 32px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+#card h1{font-size:32px}
+.sym{flex:none;display:flex;justify-content:flex-end}
+.pos{font-weight:700;font-size:20px;line-height:1.3;margin-top:16px}
+.lab{font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#6b6b6b;margin-top:22px}
+#card ul{margin:6px 0 0 1.15em}#card li{font-size:17px;margin-top:6px}
+.p{font-size:17px;margin-top:6px}.q{font-size:18px;font-weight:700;margin-top:6px}
+.foot{margin-top:26px;border-top:1.5px solid #1a1a1a;padding-top:10px;font-size:14px;color:#6b6b6b}
+.mynr{margin-top:6px;font-size:14px;color:#6b6b6b}
+#msg{max-width:520px;margin:0 auto;padding:40px 22px}
+#msg h1{font-size:36px}#msg p{font-size:18px;margin-top:12px}
+</style>
+</head>
+<body>
+
+<section id="host" hidden>
+  <h1>Fishbowl</h1>
+  <div id="h0" class="setup"><button type="button" id="open">Lobby öffnen</button></div>
+  <div class="draw" id="h1" hidden>
+    <div id="qr" aria-label="QR-Code zur Lobby"></div>
+    <div>
+      <div class="count"><span id="cnt">0</span><span id="cntl">verbunden</span></div>
+      <p class="how" id="how">Code scannen und warten.<br>Die Rollen werden gleich ausgelost.</p>
+      <div id="roles" hidden></div>
+      <div class="bar">
+        <button type="button" id="start" disabled>Start</button>
+        <button type="button" class="ghost" id="again" hidden>Neue Runde</button>
+      </div>
+      <p class="mute small" id="hint">Mindestens 4 Personen.</p>
+    </div>
+  </div>
+</section>
+
+<section id="wait" hidden>
+  <h1>Fishbowl</h1>
+  <p class="big" id="wmsg">Verbinde …</p>
+  <p class="mute" id="wcnt"></p>
+</section>
+
+<section id="card" hidden></section>
+
+<section id="msg" hidden>
+  <h1>Fishbowl</h1>
+  <p>Dieser Link ist unvollständig. Scanne den QR-Code am Beamer noch einmal.</p>
+</section>
+
+<script src="qrcode.js"></script>
+<script src="firebase-app-compat.js"></script>
+<script src="firebase-database-compat.js"></script>
+<script>
+{
+const FLAG=(c,w=60,h=38)=>`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${c.map((x,i)=>`<rect x="0" y="${(i*h/c.length).toFixed(2)}" width="${w}" height="${(h/c.length+.3).toFixed(2)}" fill="${x}"/>`).join('')}<rect x=".6" y=".6" width="${w-1.2}" height="${h-1.2}" fill="none" stroke="#1a1a1a" stroke-width="1.2"/></svg>`;
+const STAR=(s=52)=>{const p=[];for(let k=0;k<8;k++){const a=(-90+k*45)*Math.PI/180,r=k%2?11:46;p.push((50+r*Math.cos(a)).toFixed(2)+','+(50+r*Math.sin(a)).toFixed(2))}return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="30" fill="none" stroke="#1a1a1a" stroke-width="3"/><polygon points="${p.join(' ')}" fill="#1a1a1a"/></svg>`};
+const PEACE=(s=48)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#1a1a1a" stroke-width="7"><circle cx="50" cy="50" r="44"/><line x1="50" y1="6" x2="50" y2="94"/><line x1="50" y1="50" x2="18.9" y2="81.1"/><line x1="50" y1="50" x2="81.1" y2="81.1"/></g></svg>`;
+const RING=(s=48)=>{let d='';for(let k=0;k<12;k++){const a=k*30*Math.PI/180;d+=`<circle cx="${(50+42*Math.cos(a)).toFixed(2)}" cy="${(50+42*Math.sin(a)).toFixed(2)}" r="5.2" fill="#1a1a1a"/>`}return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`};
+
+const RF='Du spielst eine Rolle, nicht deine eigene Meinung.';
+const ROLES=[
+ {name:'Polnische<br>Regierung',short:'Polnische Regierung',sym:()=>FLAG(['#fff','#DC143C']),pos:'Die NATO muss härter reagieren. Sonst gehen die Angriffe weiter.',
+  args:['Polen wird immer härter getroffen: Drohnen im Luftraum (September 2025), eine gesprengte Bahnstrecke (November 2025).','Laut Regierungschef Tusk gab es 55 Festnahmen und 28 Ausweisungen. Die Angriffe hören trotzdem nicht auf.','Wer nur verwaltet, lädt zum nächsten Test ein. Jeder Angriff muss Russland etwas kosten.'],
+  dem:'Schnelle, gemeinsame Antworten aller NATO-Staaten: Sanktionen, Ausweisungen, die Schattenflotte stoppen.',q:'„Wie viele Anschläge sollen wir noch abwarten?“'},
+ {name:'Bundes-<br>regierung',short:'Bundesregierung',sym:()=>FLAG(['#000','#DD0000','#FFCE00']),pos:'Härter ja, aber „entschlossen, besonnen und verhältnismäßig, ohne zu eskalieren“.',
+  args:['Nach Leipzig hat Deutschland gehandelt: Generalkonsulat Bonn geschlossen, EU-Sanktionen vorgeschlagen.','Seit 2025 gibt es einen Nationalen Sicherheitsrat, der die Abwehr bündelt.','Unter der Schwelle gibt es kein Recht auf militärische Selbstverteidigung. Eine militärische Antwort wäre riskant.'],
+  dem:'Schutz und Resilienz ausbauen, Sanktionen über die EU, keine militärische Vergeltung.',q:'„Was genau soll ‚härter‘ heißen, ohne dass es zum Krieg kommt?“'},
+ {name:'NATO-<br>Generalsekretär',short:'NATO-Generalsekretär',sym:()=>STAR(),pos:'Die NATO muss 32 Staaten zusammenhalten. Entschieden wird im Konsens.',
+  args:['Die NATO hat schon reagiert: Baltic Sentry schützt die Ostsee, Eastern Sentry den Luftraum.','Der NATO-Rat hat 2025 erklärt: Das Bekenntnis zu Art. 5 ist „ironclad“, also eisern.','Die NATO legt bewusst nicht fest, ab wann ein hybrider Angriff zum Bündnisfall wird. Der Gegner soll sein Risiko nicht berechnen können.'],
+  dem:'Mehr Präsenz und Schutz, aber keine Schritte, die das Bündnis spalten.',q:'„Was machen wir, wenn sich die 32 Staaten nicht einig sind?“'},
+ {name:'Friedens-<br>forscherin',short:'Friedensforscherin',sym:()=>PEACE(),pos:'Eine Verschärfung erhöht das Risiko einer Eskalation.',
+  args:['Sicherheitsdilemma: Russland liest härtere Reaktionen als Bedrohung und antwortet selbst härter. Es droht eine Spirale.','Russland ist eine Atommacht. Jeder Schritt in Richtung Militär ist gefährlich.','Die Zuordnung ist oft unsicher, die Beweise sind geheim. Eine harte Antwort könnte den Falschen treffen.'],
+  dem:'Verweigerung statt Bestrafung, wie es die Stiftung Wissenschaft und Politik empfiehlt: Resilienz, Schutz, Dialog.',q:'„Was ist, wenn Russland auf unsere härtere Antwort noch härter antwortet?“'}];
+const OUT={name:'Außenkreis',sym:()=>RING(),pos:'Du hörst zu und darfst jederzeit mitreden.',
+  l1:'So machst du mit',args:['Willst du etwas sagen, setz dich auf den freien Stuhl in der Mitte.','Sag deinen Punkt, dann geh wieder auf deinen Platz zurück.','Am Ende stimmen alle noch einmal ab: Hat dich jemand überzeugt?'],
+  l2:'Deine Aufgabe',dem:'Achte darauf, welches Argument in der Mitte fehlt, und bring es ein.',
+  l3:'Die Frage',q:'„Sollte die NATO ihre Reaktionen auf hybride Angriffe verschärfen, oder erhöht das das Risiko einer Eskalation?“',foot:'Hier sagst du deine eigene Meinung.'};
+
+// deterministic shuffle: same seed and size give the same draw on every device
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+const params=new URLSearchParams(location.search);
+const ROOM=(params.get('r')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+let db=null;
+try{ firebase.initializeApp({databaseURL:'https://fishbowl-gfs-default-rtdb.europe-west1.firebasedatabase.app',projectId:'fishbowl-gfs'}); db=firebase.database(); }catch(e){}
+
+if(params.has('r')){ ROOM.length>=4&&db ? phone() : ($('msg').hidden=false); }
+else host();
+
+function newId(){const a=new Uint32Array(2);crypto.getRandomValues(a);return a[0].toString(36)+a[1].toString(36)}
+
+function phone(){
+  $('wait').hidden=false;
+  const key='fishbowl-'+ROOM; let pid=store.get(key); if(!pid){pid=newId();store.set(key,pid)}
+  const room=db.ref('rooms/'+ROOM), me=room.child('players/'+pid);
+  const slow=setTimeout(()=>{ if($('wmsg').textContent==='Verbinde …') $('wmsg').textContent='Keine Verbindung. Prüf dein Internet und lade die Seite neu.'; },15000);
+  db.ref('.info/connected').on('value',s=>{ if(s.val()===true){ me.onDisconnect().remove(); me.set(firebase.database.ServerValue.TIMESTAMP); } });
+  let state='lobby', result=null;
+  const render=()=>{
+    clearTimeout(slow);
+    if(state==='started'&&result){
+      const k=result[pid]; showCard(typeof k==='number'?k:-1); $('wait').hidden=true;
+    }else{
+      $('card').hidden=true; $('wait').hidden=false;
+      $('wmsg').textContent='Du bist dabei. Warte, bis die Auslosung startet.';
+    }
+  };
+  room.child('state').on('value',s=>{state=s.val()||'lobby';render()});
+  room.child('result').on('value',s=>{result=s.val();render()});
+  room.child('players').on('value',s=>{const n=s.numChildren();$('wcnt').textContent=n===1?'1 Person verbunden':n+' Personen verbunden'});
+}
+
+function showCard(k){
+  const c=k>=0?ROLES[k]:OUT, isRole=k>=0;
+  $('card').innerHTML=`<div class="top"><h1>${c.name}</h1><div class="sym">${c.sym()}</div></div>
+   <div class="pos">${c.pos}</div>
+   <div class="lab">${isRole?'Deine Argumente':c.l1}</div><ul>${c.args.map(a=>`<li>${a}</li>`).join('')}</ul>
+   <div class="lab">${isRole?'Deine Forderung':c.l2}</div><div class="p">${c.dem}</div>
+   <div class="lab">${isRole?'Deine Frage an die anderen':c.l3}</div><div class="q">${c.q}</div>
+   <div class="foot">${isRole?RF+' Komm bitte in die Mitte.':c.foot}</div>`;
+  $('card').hidden=false; window.scrollTo(0,0);
+}
+
+function host(){
+  $('host').hidden=false;
+  if(!db){ $('open').disabled=true; $('open').textContent='Keine Verbindung zur Datenbank'; return; }
+  let code=null, room=null, players={};
+  const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const mk=()=>{const a=new Uint32Array(5);crypto.getRandomValues(a);return [...a].map(x=>ABC[x%ABC.length]).join('')};
+  function open(c){
+    code=c; store.set('fishbowl-host',code); room=db.ref('rooms/'+code);
+    const url=location.origin+location.pathname+'?r='+code;
+    const q=qrcode(0,'M'); q.addData(url); q.make();
+    $('qr').innerHTML=q.createSvgTag({cellSize:8,margin:2,scalable:true});
+    $('h0').hidden=true; $('h1').hidden=false;
+    room.child('players').on('value',s=>{players=s.val()||{};const n=Object.keys(players).length;
+      $('cnt').textContent=n; $('cntl').textContent=n===1?'verbunden':'verbunden';
+      $('start').disabled=n<4||!$('roles').hidden; $('hint').hidden=n>=4||!$('roles').hidden;});
+    room.child('state').on('value',s=>{const st=s.val();
+      if(st==='started'){ $('roles').hidden=false; $('how').hidden=true; $('start').hidden=true; $('again').hidden=false; $('hint').hidden=true; }
+      else { $('roles').hidden=true; $('how').hidden=false; $('start').hidden=false; $('again').hidden=true; }});
+  }
+  $('roles').innerHTML='<p class="how" style="margin:0 0 6px">Die Rollen sind verteilt. Wer eine davon hat, kommt in die Mitte:</p>'+ROLES.map(r=>`<div class="rrow"><span class="rn">${r.short}</span><span class="sym">${r.sym()}</span></div>`).join('');
+  $('open').addEventListener('click',()=>{ const c=mk(); db.ref('rooms/'+c+'/state').set('lobby').then(()=>open(c)).catch(()=>{$('open').textContent='Fehler: keine Verbindung';}); });
+  $('start').addEventListener('click',()=>{
+    const ids=Object.keys(players); if(ids.length<4)return;
+    for(let i=ids.length-1;i>0;i--){const a=new Uint32Array(1);crypto.getRandomValues(a);const j=a[0]%(i+1);[ids[i],ids[j]]=[ids[j],ids[i]]}
+    const res={}; ids.slice(0,4).forEach((id,k)=>res[id]=k);
+    $('start').disabled=true;
+    room.child('result').set(res).then(()=>room.child('state').set('started'));
+  });
+  $('again').addEventListener('click',()=>{ room.child('state').set('lobby').then(()=>room.child('result').remove()); });
+  const prev=store.get('fishbowl-host'); if(prev) $('open').insertAdjacentHTML('afterend',' <button type="button" class="ghost" id="resume">Letzte Lobby fortsetzen</button>');
+  const rs=$('resume'); if(rs) rs.addEventListener('click',()=>open(prev));
+}
+}
+</script>
+</body>
+</html>
