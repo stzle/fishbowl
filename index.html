@@ -90,7 +90,7 @@ button:disabled{opacity:.35;cursor:default}
         <button type="button" id="start" disabled>Start</button>
         <button type="button" class="ghost" id="again" hidden>Neue Runde</button>
       </div>
-      <p class="mute small" id="hint">Mindestens 4 Personen.</p>
+      <p class="mute small" id="hint">Noch niemand verbunden.</p>
     </div>
   </div>
 </section>
@@ -197,7 +197,7 @@ function host(){
     $('h0').hidden=true; $('h1').hidden=false;
     room.child('players').on('value',s=>{players=s.val()||{};const n=Object.keys(players).length;
       $('cnt').textContent=n; $('cntl').textContent=n===1?'verbunden':'verbunden';
-      $('start').disabled=n<4||!$('roles').hidden; $('hint').hidden=n>=4||!$('roles').hidden;});
+      $('start').disabled=n<1||!$('roles').hidden; $('hint').hidden=n>=4||!$('roles').hidden; $('hint').textContent=n<1?'Noch niemand verbunden.':'Weniger als 4 verbunden: Dann werden nicht alle Rollen vergeben.';});
     room.child('state').on('value',s=>{const st=s.val();
       if(st==='started'){ $('roles').hidden=false; $('how').hidden=true; $('start').hidden=true; $('again').hidden=false; $('hint').hidden=true; }
       else { $('roles').hidden=true; $('how').hidden=false; $('start').hidden=false; $('again').hidden=true; }});
@@ -205,7 +205,7 @@ function host(){
   $('roles').innerHTML='<p class="how" style="margin:0 0 6px">Die Rollen sind verteilt. Wer eine davon hat, kommt in die Mitte:</p>'+ROLES.map(r=>`<div class="rrow"><span class="rn">${r.short}</span><span class="sym">${r.sym()}</span></div>`).join('');
   $('open').addEventListener('click',()=>{ const c=mk(); db.ref('rooms/'+c+'/state').set('lobby').then(()=>open(c)).catch(()=>{$('open').textContent='Fehler: keine Verbindung';}); });
   $('start').addEventListener('click',()=>{
-    const ids=Object.keys(players); if(ids.length<4)return;
+    const ids=Object.keys(players); if(ids.length<1)return;
     for(let i=ids.length-1;i>0;i--){const a=new Uint32Array(1);crypto.getRandomValues(a);const j=a[0]%(i+1);[ids[i],ids[j]]=[ids[j],ids[i]]}
     const res={}; ids.slice(0,4).forEach((id,k)=>res[id]=k);
     $('start').disabled=true;
